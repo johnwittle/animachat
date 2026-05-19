@@ -174,4 +174,12 @@ app.use(vuetify);
 app.use(router);
 app.use(store);
 
+// Apply the user's saved theme at boot, before first paint. (Previously
+// only applied lazily when SettingsDialog mounted, which meant a flash
+// of the default theme on every app load.)
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme && Object.keys(vuetify.theme.themes.value).includes(savedTheme)) {
+  vuetify.theme.global.name.value = savedTheme;
+}
+
 app.mount('#app');
