@@ -1,0 +1,219 @@
+// "Familiar" theme — a claude.ai-inspired look for users migrating
+// from the claude.ai web interface. Palette + shape + typography only;
+// no Anthropic trademarks, logos, or licensed fonts.
+//
+// Layered application:
+//   1. Vuetify theme registration (in main.ts) sets named colors via
+//      CSS variables like --v-theme-surface, --v-theme-primary. Most
+//      component-scoped styles already read these.
+//   2. The rules below — gated by Vuetify's own `.v-theme--familiar` /
+//      `.v-theme--familiarDark` root classes (which Vuetify applies
+//      automatically when the active theme name matches) — handle
+//      everything theme colors can't reach: typography, shape,
+//      density, elevation, and other chrome details.
+
+.v-theme--familiar,
+.v-theme--familiarDark {
+  // -------------------------------------------------------------
+  // CSS variables — typography, shape, spacing
+  // -------------------------------------------------------------
+
+  // Body / UI sans stack. Inter when available; otherwise a chain of
+  // system sans-serif fonts that approximate the rhythm of claude.ai's
+  // licensed sans (Styrene / Untitled Sans) without redistributing it.
+  --familiar-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, system-ui, 'Helvetica Neue', Arial, sans-serif;
+
+  // Serif stack for assistant prose. Source Serif 4 if present; otherwise
+  // warm transitional/oldstyle serifs that read book-like.
+  --familiar-font-serif: 'Source Serif 4', 'Source Serif Pro', 'Iowan Old Style',
+    'Apple Garamond', 'Palatino', 'Georgia', serif;
+
+  --familiar-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace,
+    'Cascadia Code', 'Source Code Pro', 'Consolas', 'Courier New', monospace;
+
+  // Shape — softer than Material defaults. The xl radius (20px) is what
+  // claude.ai uses for its main chat-input container; smaller controls
+  // use the md (12px) radius from the existing app's rhythm.
+  --familiar-radius-sm: 8px;
+  --familiar-radius-md: 12px;
+  --familiar-radius-lg: 16px;
+  --familiar-radius-xl: 20px;
+  --familiar-radius-pill: 999px;
+
+  // Soft drop-shadow used on the chat-input container — captured from
+  // claude.ai. Almost imperceptible but adds depth.
+  --familiar-shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.035);
+
+  // -------------------------------------------------------------
+  // Apply font + smoothing at the root
+  // -------------------------------------------------------------
+  font-family: var(--familiar-font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'kern', 'liga', 'calt';
+
+  // -------------------------------------------------------------
+  // Assistant prose — serif, larger, more leading. Most recognizable
+  // "feels like claude.ai" signal.
+  // -------------------------------------------------------------
+  .message-container.assistant-message .message-content {
+    font-family: var(--familiar-font-serif);
+    font-size: 17px;
+    line-height: 1.65;
+    letter-spacing: 0.005em;
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--familiar-font-serif);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      font-weight: 600;
+    }
+  }
+
+  // User input rendered in UI sans (matches claude.ai).
+  .message-container.user-message .message-content {
+    font-family: var(--familiar-font-sans);
+  }
+
+  // -------------------------------------------------------------
+  // Shape — flatten material elevation, soften corners
+  // -------------------------------------------------------------
+
+  // claude.ai assistant messages render inline on the page background
+  // with no card chrome. Remove the v-card shadow + bg.
+  .message-container.assistant-message {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  // User messages: soft tinted bubble with rounded corners.
+  .message-container.user-message {
+    background: rgba(var(--v-theme-primary), 0.10) !important;
+    border-radius: var(--familiar-radius-lg);
+    box-shadow: none !important;
+  }
+
+  // Vuetify cards in general — softer corners.
+  .v-card {
+    border-radius: var(--familiar-radius-md);
+  }
+
+  // Sidebar buttons.
+  .sidebar-action-btn,
+  .sidebar-footer-btn {
+    border-radius: var(--familiar-radius-sm);
+  }
+
+  // Buttons — softer corners, no Material ALL-CAPS.
+  .v-btn {
+    border-radius: var(--familiar-radius-sm);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  // Chips / model selector pills.
+  .v-chip {
+    border-radius: var(--familiar-radius-pill);
+  }
+
+  // -------------------------------------------------------------
+  // Chrome — sidebar, app-bar, inputs
+  // -------------------------------------------------------------
+
+  // Sidebar matches the body background — claude.ai uses the same color
+  // for both surfaces (verified in actual light + dark modes via Settings).
+  // The separator is just a thin border, not a background-color difference.
+  .sidebar-drawer {
+    background: rgb(var(--v-theme-background)) !important;
+    border-right: 1px solid rgba(var(--v-theme-on-background), 0.15) !important;
+  }
+
+  .v-app-bar {
+    box-shadow: none !important;
+    border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+  }
+
+  .v-text-field .v-field {
+    border-radius: var(--familiar-radius-md);
+
+    .v-field__outline {
+      --v-field-border-opacity: 0.12;
+    }
+  }
+
+  // The main chat-input area gets the larger radius + soft shadow + the
+  // elevated surface color, matching claude.ai's `--bg-000` treatment.
+  // Targets the textarea wrapper in ConversationView. The selector list
+  // covers the patterns animachat uses for the input container.
+  .v-main .v-textarea .v-field,
+  .v-main .v-text-field--variant-outlined .v-field,
+  .conversation-input,
+  .conversation-input .v-field {
+    border-radius: var(--familiar-radius-xl);
+    box-shadow: var(--familiar-shadow-soft);
+    background: rgb(var(--v-theme-surface));
+  }
+
+  // -------------------------------------------------------------
+  // Code / quotation styling (overrides global.scss in this theme)
+  // -------------------------------------------------------------
+
+  .message-content {
+    code {
+      font-family: var(--familiar-font-mono);
+      background: rgba(var(--v-theme-on-surface), 0.06);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.92em;
+    }
+
+    pre {
+      background: rgba(var(--v-theme-on-surface), 0.04);
+      border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+      border-radius: var(--familiar-radius-sm);
+      padding: 14px 16px;
+
+      code {
+        background: none;
+        padding: 0;
+      }
+    }
+
+    blockquote {
+      border-left: 3px solid rgba(var(--v-theme-on-surface), 0.18);
+      padding-left: 16px;
+      color: rgba(var(--v-theme-on-surface), 0.78);
+      font-style: normal; // claude.ai blockquotes are not italicized
+    }
+  }
+
+  // -------------------------------------------------------------
+  // Scrollbar — subtler than global default
+  // -------------------------------------------------------------
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(var(--v-theme-on-surface), 0.18);
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+
+    &:hover {
+      background: rgba(var(--v-theme-on-surface), 0.32);
+      background-clip: content-box;
+    }
+  }
+}

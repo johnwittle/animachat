@@ -11,6 +11,7 @@ import '@mdi/font/css/materialdesignicons.css';
 
 // Global styles
 import './styles/global.scss';
+import './styles/themes/familiar.scss';
 
 // Store
 import { createStore } from './store';
@@ -55,6 +56,42 @@ const vuetify = createVuetify({
           error: '#B00020',
           background: '#FFFFFF',
           surface: '#F5F5F5',
+        },
+      },
+      // Familiar — claude.ai-inspired light theme. Values captured from
+      // claude.ai's live design system (--bg-100, --text-100, --brand-100,
+      // etc.) via computed-style probe in the actual UI (System → Light
+      // toggle, not a JS forced mode-attribute).
+      familiar: {
+        dark: false,
+        colors: {
+          primary: '#c6613f',           // --brand-100 (light) / --brand-000 (dark)
+          secondary: '#373734',         // --text-200 (light)
+          error: '#cf3a3a',             // --danger-100 (light)
+          info: '#2977d6',              // --accent-100 (light)
+          warning: '#a86b00',           // --warning-100 (light)
+          success: '#578a00',           // --success-100 (light)
+          background: '#f8f8f6',        // --bg-100 (light) — warm off-white
+          surface: '#ffffff',           // --bg-000 (light) — pure white, for cards
+          'on-background': '#121212',   // --text-100 (light)
+          'on-surface': '#121212',
+        },
+      },
+      // Familiar Dark — claude.ai-inspired dark theme. Same source tokens,
+      // dark-mode values.
+      familiarDark: {
+        dark: true,
+        colors: {
+          primary: '#d97757',           // --brand-100 (dark) — iconic clay/coral
+          secondary: '#c3c2b7',         // --text-200 (dark)
+          error: '#e34a4a',             // --danger-100 (dark)
+          info: '#3886e5',              // --accent-100 (dark)
+          warning: '#b87700',           // --warning-100 (dark)
+          success: '#639900',           // --success-100 (dark)
+          background: '#1f1f1e',        // --bg-100 (dark)
+          surface: '#2c2c2a',           // --bg-000 (dark) — elevated
+          'on-background': '#f8f8f6',   // --text-100 (dark)
+          'on-surface': '#f8f8f6',
         },
       },
     },

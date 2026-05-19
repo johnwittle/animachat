@@ -223,14 +223,29 @@
         <!-- Appearance Tab -->
         <v-window-item value="appearance">
           <v-card-text style="max-height: 600px; overflow-y: auto; padding: 24px;">
+            <v-select
+              v-model="themeStyle"
+              :items="themeStyles"
+              item-title="title"
+              item-value="value"
+              label="Theme Style"
+              variant="outlined"
+              density="compact"
+              class="mb-2"
+            />
+            <p class="text-caption text-medium-emphasis mb-4" style="margin-top: -8px;">
+              The "Familiar" theme approximates the look-and-feel of the
+              claude.ai web interface, for users migrating from there.
+            </p>
+
             <v-switch
               v-model="darkMode"
               label="Dark Mode"
               color="primary"
             />
-            
+
             <v-divider class="my-4" />
-            
+
             <h4 class="text-h6 mb-2">Code Highlighting Theme</h4>
             <v-select
               v-model="codeTheme"
@@ -364,7 +379,20 @@ const providerChipMeta: Record<string, { label: string; color: string }> = {
 };
 
 const darkMode = ref(theme.global.current.value.dark);
+const themeStyle = ref<'default' | 'familiar'>('default');
+const themeStyles = [
+  { value: 'default', title: 'Default' },
+  { value: 'familiar', title: 'Familiar (claude.ai-inspired)' },
+];
 const codeTheme = ref(localStorage.getItem('codeTheme') || 'github');
+
+// The active Vuetify theme name combines theme style and dark mode.
+const themeName = computed(() => {
+  if (themeStyle.value === 'familiar') {
+    return darkMode.value ? 'familiarDark' : 'familiar';
+  }
+  return darkMode.value ? 'dark' : 'light';
+});
 
 function getProviderChip(provider: string) {
   return providerChipMeta[provider] || { label: provider, color: 'grey' };
@@ -390,9 +418,9 @@ const isValidApiKey = computed(() => {
   }
 });
 
-watch(darkMode, (value) => {
-  theme.global.name.value = value ? 'dark' : 'light';
-  localStorage.setItem('theme', value ? 'dark' : 'light');
+watch(themeName, (value) => {
+  theme.global.name.value = value;
+  localStorage.setItem('theme', value);
 });
 
 watch(codeTheme, (value) => {
@@ -506,9 +534,14 @@ watch(tab, (value) => {
 });
 
 onMounted(() => {
-  // Apply saved theme
+  // Apply saved theme. Backward compatible with the old 'dark'/'light'
+  // values; also handles the new 'familiar'/'familiarDark' variants.
   const savedTheme = localStorage.getItem('theme');
-  if (savedTheme) {
+  if (savedTheme === 'familiar' || savedTheme === 'familiarDark') {
+    themeStyle.value = 'familiar';
+    darkMode.value = savedTheme === 'familiarDark';
+  } else if (savedTheme === 'dark' || savedTheme === 'light') {
+    themeStyle.value = 'default';
     darkMode.value = savedTheme === 'dark';
   }
 });
